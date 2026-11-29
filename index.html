@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Island Residence SPE · Dossiê Executivo para Investidores</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        :root {
+            --bg-primary: #07090e;
+            --bg-secondary: #0d111a;
+            --glass-bg: rgba(18, 23, 35, 0.76);
+            --glass-strong: rgba(22, 28, 43, 0.92);
+            --border-gold: rgba(212, 175, 55, 0.30);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --gold: #d4af37;
+            --gold-bright: #f3d77c;
+            --gold-soft: rgba(212, 175, 55, 0.13);
+            --emerald: #2ecc71;
+            --emerald-soft: rgba(46, 204, 113, 0.13);
+            --text-primary: #f6f7fa;
+            --text-secondary: #adb6c8;
+            --text-muted: #7e889c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.14), transparent 34%),
+                radial-gradient(circle at 88% 22%, rgba(46, 204, 113, 0.08), transparent 36%),
+                radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.07), transparent 45%),
+                var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(7, 9, 14, 0.85);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .topbar-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--gold-bright), #9a771c);
+            color: #090b10;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: grid;
+            place-items: center;
+        }
+
+        .brand-name {
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+        }
+
+        .brand-name span {
+            color: var(--gold-bright);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold-bright);
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 36px 20px 80px;
+        }
+
+        .hero {
+            position: relative;
+            background: linear-gradient(155deg, rgba(22, 28, 43, 0.95), rgba(10, 13, 20, 0.98));
+            border: 1px solid var(--border-gold);
+            border-radius: 28px;
+            padding: 50px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            top: -120px;
+            right: -120px;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.16), transparent 68%);
+            pointer-events: none;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            background: var(--gold-soft);
+            border: 1px solid var(--border-gold);
+            color: var(--gold-bright);
+        }
+
+        .pill.green {
+            background: var(--emerald-soft);
+            border-color: rgba(46, 204, 113, 0.34);
+            color: #7bf0ab;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            line-height: 1.05;
+            margin-bottom: 14px;
+            color: #ffffff;
+        }
+
+        h1 span {
+            color: var(--gold-bright);
+            font-style: italic;
+        }
+
+        .hero-lead {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 840px;
+            margin-bottom: 28px;
+        }
+
+        .hero-lead strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .kpi {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 18px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .kpi:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-gold);
+        }
+
+        .kpi-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .kpi-val {
+            font-size: 1.32rem;
+            font-weight: 700;
+            color: var(--gold-bright);
+            white-space: nowrap;
+        }
+
+        .kpi-sub {
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        section {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-gold);
+            backdrop-filter: blur(16px);
+            border-radius: 26px;
+            padding: 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
+        }
+
+        .eyebrow {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        h2 {
+            font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .section-intro {
+            color: var(--text-secondary);
+            max-width: 840px;
+            margin-bottom: 22px;
+            font-size: 0.97rem;
+        }
+
+        .geo-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .map-wrapper {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-gold);
+            min-height: 390px;
+            background: #0b0f17;
+        }
+
+        #satellite-map {
+            width: 100%;
+            height: 100%;
+            min-height: 390px;
+            z-index: 1;
+        }
+
+        .map-badge {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            z-index: 500;
+            background: rgba(7, 9, 14, 0.9);
+            border: 1px solid var(--border-gold);
+            backdrop-filter: blur(10px);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            color: var(--text-primary);
+            max-width: 320px;
+        }
+
+        .map-badge strong {
+            color: var(--gold-bright);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .geo-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .info-box h3 {
+            font-size: 1.28rem;
+            color: var(--gold-bright);
+            margin-bottom: 6px;
+        }
+
+        .info-box p {
+            font-size: 0.89rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .btn-earth {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--gold-bright), #b88e24);
+            color: #090b10;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-earth:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid var(--border-subtle);
+            margin: 18px 0 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th, td {
+            padding: 15px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        th {
+            background: rgba(212, 175, 55, 0.13);
+            color: var(--gold-bright);
+            font-size: 0.77rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            font-weight: 700;
+        }
+
+        td {
+            font-size: 0.94rem;
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.featured-row {
+            background: rgba(212, 175, 55, 0.07);
+        }
+
+        .num-green {
+            color: #5ee394;
+            font-weight: 700;
+        }
+
+        .num-gold {
+            color: var(--gold-bright);
+            font-weight: 700;
+        }
+
+        .table-caption {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .area-breakdown {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .area-item {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .area-item span {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .area-item strong {
+            font-size: 1.06rem;
+            color: var(--gold-bright);
+            display: block;
+            white-space: nowrap;
+        }
+
+        .area-item small {
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+        }
+
+        .sim-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-gold);
+            border-radius: 18px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+        }
+
+        .sim-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sim-controls label {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .sim-select {
+            background: #121723;
+            color: var(--gold-bright);
+            border: 1px solid var(--border-gold);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .proj-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .proj-card {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+            border: 1px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 22px;
+        }
+
+        .proj-time {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .proj-total {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .proj-gain {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: var(--emerald-soft);
+            color: #6df0a2;
+            font-size: 0.83rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            white-space: nowrap;
+        }
+
+        .proj-note {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 10px;
+        }
+
+        .rule-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .rule-card h3 {
+            font-size: 1.32rem;
+            color: var(--gold-bright);
+            margin-bottom: 8px;
+        }
+
+        .rule-card p, .rule-card li {
+            font-size: 0.89rem;
+            color: var(--text-secondary);
+        }
+
+        .rule-card ul {
+            padding-left: 18px;
+            margin-top: 8px;
+        }
+
+        .rule-card li {
+            margin-bottom: 7px;
+        }
+
+        .legal-banner {
+            margin-top: 22px;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), rgba(212, 175, 55, 0.04));
+            border-left: 4px solid var(--gold);
+            border-radius: 14px;
+            padding: 18px 20px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .legal-banner strong {
+            color: var(--gold-bright);
+        }
+
+        .amenities-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .amenity {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .amenity-tag {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .amenity h3 {
+            font-size: 1.28rem;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .amenity p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            padding-top: 12px;
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-strip, .area-breakdown, .amenities-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .proj-grid, .rules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .geo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero, section {
+                padding: 24px 18px;
+                border-radius: 20px;
+            }
+            .nav-links {
+                display: none;
+            }
+            .kpi-strip, .area-breakdown, .amenities-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-val {
+                font-size: 1.22rem;
+            }
+            .proj-total {
+                font-size: 1.38rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <a href="#" class="brand">
+                <div class="brand-mark">IR</div>
+                <div class="brand-name">Island <span>Residence</span> SPE</div>
+            </a>
+            <div class="nav-links">
+                <a href="#localizacao">Satélite & Acesso</a>
+                <a href="#valuation">Cotas & Deságio</a>
+                <a href="#projecao">Projeção em Reais</a>
+                <a href="#transparencia">Regras & Registro</a>
+                <a href="#infraestrutura">Condomínio</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="hero">
+            <div class="pill-row">
+                <span class="pill">SPE Constituída · CNPJ 56.428.085/0001-68</span>
+                <span class="pill green">Licenças Liberadas · Cartório em Verificação</span>
+            </div>
+            <h1>Island <span>Residence</span></h1>
+            <p class="hero-lead">
+                Condomínio de lotes planejado no <strong>Sítio Guajiru (Itarema/CE)</strong>, com acesso pela <strong>Av. do Lagamar</strong> e posicionamento estratégico próximo à orla e à Lagoa dos Patos. Entrada com <strong>30% de deságio</strong> sobre o valor base de referência e transparência total das premissas contratuais, fiscais e registrais.
+            </p>
+            <div class="kpi-strip">
+                <div class="kpi">
+                    <div class="kpi-label">Gleba Total</div>
+                    <div class="kpi-val">48.465,00 m²</div>
+                    <div class="kpi-sub">4,8465 ha · Matrícula 2112</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Área Privativa</div>
+                    <div class="kpi-val">26.418,74 m²</div>
+                    <div class="kpi-sub">95 lotes · Média 278,09 m²</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Entrada com Deságio</div>
+                    <div class="kpi-val">R$ 525,00/m²</div>
+                    <div class="kpi-sub">-30% vs. ref. R$ 750,00/m²</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Posição Consolidada</div>
+                    <div class="kpi-val">33% do Casal</div>
+                    <div class="kpi-sub">Cotas fracionadas a partir de 1%</div>
+                </div>
+            </div>
+        </header>
+
+        <section id="localizacao">
+            <span class="eyebrow">01 · Georreferenciamento & Satélite</span>
+            <h2>Localização Exata e Acessos na Ilha do Guajiru</h2>
+            <p class="section-intro">
+                O mapa de satélite abaixo exibe o perímetro georreferenciado do empreendimento no <strong>Sítio Guajiru (Itarema/CE)</strong>, com acesso pela <strong>Av. do Lagamar</strong> e proximidade à orla e à Lagoa dos Patos.
+            </p>
+
+            <div class="geo-grid">
+                <div class="map-wrapper">
+                    <div id="satellite-map"></div>
+                    <div class="map-badge">
+                        <strong>Perímetro Georreferenciado · SIRGAS 2000</strong>
+                        Polígono demarcativo da gleba no Sítio Guajiru e vetor de referência até a orla.
+                    </div>
+                </div>
+
+                <div class="geo-details">
+                    <div class="info-box">
+                        <h3>Posicionamento Estratégico</h3>
+                        <p>
+                            Situado no <strong>Sítio Guajiru, Itarema/CE</strong>, entre a Ilha do Guajiru e o Lagamar da Lagoa dos Patos, com acesso pela <strong>Av. do Lagamar</strong> (~4 km do centro de Itarema, ~1,5 km da Ilha do Guajiru e ~4,8 km da praia do Farol). O enquadramento urbanístico e o registro seguem na etapa de verificação cartorial para desmembramento e registro dos lotes.
+                        </p>
+                    </div>
+                    <div class="info-box">
+                        <h3>Áreas Verdes & Preservação</h3>
+                        <p>
+                            O projeto urbanístico destina <strong>12.169,02 m² (25,11%)</strong> a áreas verdes e livres (AV-1, AV-2 e AV-3), integrando paisagismo, ventilação natural e proteção ambiental ao entorno.
+                        </p>
+                    </div>
+                    <a class="btn-earth" href="https://earth.google.com/web/search/-2.8883,-39.9134" target="_blank" rel="noopener noreferrer">
+                        Abrir Coordenadas no Google Earth ↗
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="valuation">
+            <span class="eyebrow">02 · Estrutura de Aporte, Áreas & Deságio</span>
+            <h2>Valuation Executivo e Tabela de Cotas</h2>
+            <p class="section-intro">
+                Sobre a área residencial comercializável de <strong>26.418,74 m²</strong> (95 lotes) e valor base de referência de <strong>R$ 750,00/m²</strong>, o aporte com <strong>30% de deságio (R$ 525,00/m²)</strong> oferece margem atrativa de entrada (sujeita à execução, liquidez e formalização societária/registral).
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Participação</th>
+                            <th>Área Privativa Equivalente</th>
+                            <th>Valor de Referência (R$ 750/m²)</th>
+                            <th>Aporte Investidor (-30% · R$ 525/m²)</th>
+                            <th>Margem Potencial na Entrada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Cota 1%</strong></td>
+                            <td>264,19 m²</td>
+                            <td>R$ 198.140,55</td>
+                            <td><span class="num-green">R$ 138.698,39</span></td>
+                            <td><span class="num-gold">+ R$ 59.442,16</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cota 5%</strong></td>
+                            <td>1.320,94 m²</td>
+                            <td>R$ 990.702,75</td>
+                            <td><span class="num-green">R$ 693.491,93</span></td>
+                            <td><span class="num-gold">+ R$ 297.210,82</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cota 10%</strong></td>
+                            <td>2.641,87 m²</td>
+                            <td>R$ 1.981.405,50</td>
+                            <td><span class="num-green">R$ 1.386.983,85</span></td>
+                            <td><span class="num-gold">+ R$ 594.421,65</span></td>
+                        </tr>
+                        <tr class="featured-row">
+                            <td><strong>Posição Total (33%)</strong></td>
+                            <td>8.718,18 m²</td>
+                            <td>R$ 6.538.638,15</td>
+                            <td><span class="num-green">R$ 4.577.046,71</span></td>
+                            <td><span class="num-gold">+ R$ 1.961.591,44</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="table-caption">
+                Quadro urbanístico do Memorial Descritivo (gleba total de 48.465,00 m²): 26.418,74 m² em 95 lotes residenciais (54,51%), 12.169,02 m² em áreas verdes (25,11%), 8.408,13 m² em sistema viário (17,35%) e 1.469,11 m² em 2 lotes de uso comum (3,03%).
+            </p>
+
+            <div class="area-breakdown">
+                <div class="area-item">
+                    <span>Lotes Residenciais</span>
+                    <strong>26.418,74 m²</strong>
+                    <small>95 lotes · 54,51% da gleba</small>
+                </div>
+                <div class="area-item">
+                    <span>Área Verde / Livre</span>
+                    <strong>12.169,02 m²</strong>
+                    <small>AV-1, AV-2 e AV-3 · 25,11%</small>
+                </div>
+                <div class="area-item">
+                    <span>Sistema Viário</span>
+                    <strong>8.408,13 m²</strong>
+                    <small>Vias de 11,00 m · 17,35%</small>
+                </div>
+                <div class="area-item">
+                    <span>Uso Comum (2 Lotes)</span>
+                    <strong>1.469,11 m²</strong>
+                    <small>Associação/Controle e Club House</small>
+                </div>
+            </div>
+        </section>
+
+        <section id="projecao">
+            <span class="eyebrow">03 · Simulação Patrimonial Ilustrativa</span>
+            <h2>Provisão de Valorização (1% ao Mês) e Ganho Bruto</h2>
+            <p class="section-intro">
+                Simulação ilustrativa (não constitui garantia ou renda fixa) aplicando <strong>1% ao mês composto</strong> sobre o valor base de referência e comparando com o aporte com 30% de deságio.
+            </p>
+
+            <div class="sim-bar">
+                <div class="sim-controls">
+                    <label for="cota-select">Selecione a Cota do Investidor:</label>
+                    <select id="cota-select" class="sim-select">
+                        <option value="1" selected>1% (Aporte: R$ 138.698,39)</option>
+                        <option value="2">2% (Aporte: R$ 277.396,77)</option>
+                        <option value="5">5% (Aporte: R$ 693.491,93)</option>
+                        <option value="10">10% (Aporte: R$ 1.386.983,85)</option>
+                        <option value="33">33% Posição Total (Aporte: R$ 4.577.046,71)</option>
+                    </select>
+                </div>
+                <div style="font-size: 0.84rem; color: var(--text-secondary);">
+                    Base de entrada: <strong style="color: var(--gold-bright);" id="aporte-label">R$ 138.698,39</strong>
+                </div>
+            </div>
+
+            <div class="proj-grid">
+                <div class="proj-card">
+                    <div class="proj-time">Horizonte 12 Meses (+12,68%)</div>
+                    <div class="proj-total" id="val-12">R$ 223.269,73</div>
+                    <div class="proj-gain" id="gain-12">Ganho bruto: + R$ 84.571,34</div>
+                    <p class="proj-note">Cenário ilustrativo combinando deságio de 30% na entrada e 12 meses de valorização simulada.</p>
+                </div>
+
+                <div class="proj-card">
+                    <div class="proj-time">Horizonte 60 Meses · 5 Anos (+81,67%)</div>
+                    <div class="proj-total" id="val-60">R$ 359.961,28</div>
+                    <div class="proj-gain" id="gain-60">Ganho bruto: + R$ 221.262,89</div>
+                    <p class="proj-note">Cenário ilustrativo de consolidação do condomínio e evolução do mercado na Ilha do Guajiru.</p>
+                </div>
+
+                <div class="proj-card">
+                    <div class="proj-time">Horizonte 120 Meses · 10 Anos (+230,04%)</div>
+                    <div class="proj-total" id="val-120">R$ 653.940,47</div>
+                    <div class="proj-gain" id="gain-120">Ganho bruto: + R$ 515.242,08</div>
+                    <p class="proj-note">Cenário ilustrativo de longo prazo sobre a cota adquirida com deságio, sujeito à realização.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="transparencia">
+            <span class="eyebrow">04 · Governança, Registro & Tributação</span>
+            <h2>Transparência Contratual, Registral e Fiscal</h2>
+            <p class="section-intro">
+                Com base no <strong>Contrato Social da Island Residence SPE Ltda</strong> (NIRE 23202940691), no <strong>1º Aditivo</strong>, no <strong>Memorial Descritivo</strong> e no trâmite no <strong>Registro de Imóveis de Itarema/CE</strong>, reunimos os principais termos operacionais e fiscais.
+            </p>
+
+            <div class="rules-grid">
+                <div class="rule-card">
+                    <h3>Taxas & Deduções Contratuais</h3>
+                    <ul>
+                        <li><strong>Coordenação de Vendas (2%):</strong> Prevista para a CM Ponte Inteligência em Loteamentos (CNPJ 23.198.381/0001-60) sobre o valor contratual das vendas.</li>
+                        <li><strong>Administração de Carteira (10%):</strong> Deduzida sobre o valor recebido da venda de lotes na prestação de contas.</li>
+                        <li><strong>Comissões e Distratos:</strong> Tratados conforme as regras contratuais da SPE e do 1º Aditivo.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <h3>Base Legal, Licenças & Registro</h3>
+                    <ul>
+                        <li><strong>SPE Constituída:</strong> Island Residence SPE Ltda (CNPJ 56.428.085/0001-68 · NIRE 23202940691), sob o Código Civil e a Lei 6.766/79.</li>
+                        <li><strong>Licenças & Cartório:</strong> Licenças do projeto liberadas; a resposta à devolutiva do Registro de Imóveis está em verificação para dar sequência ao desmembramento da gleba e registro dos lotes.</li>
+                        <li><strong>Obras & Execução:</strong> Sob responsabilidade dos sócios administradores/parceiros conforme os instrumentos societários e o memorial.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-card">
+                    <h3>Impostos & Apuração Líquida</h3>
+                    <ul>
+                        <li><strong>Valores Brutos na Simulação:</strong> As projeções em reais acima são <strong>estimativas brutas</strong> antes de impostos e deduções.</li>
+                        <li><strong>Tributação Aplicável:</strong> Tributos da SPE (como IRPJ, CSLL, PIS/COFINS no regime aplicável) e eventual <strong>Imposto de Renda sobre Ganho de Capital</strong> incidem conforme a legislação vigente.</li>
+                        <li><strong>Validação Contábil:</strong> O cálculo líquido é apurado pela contabilidade da SPE e pelo contador do investidor.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="legal-banner">
+                <strong>Nota de Transparência ao Investidor:</strong> A participação consolidada de <strong>33%</strong> apresentada neste dossiê corresponde à posição conjunta de <strong>Adriano e sua esposa</strong> e será formalizada nos instrumentos societários e contratuais cabíveis. O desmembramento da gleba e o registro individualizado dos lotes dependem da conclusão da verificação registral e das aprovações aplicáveis. As projeções financeiras têm caráter meramente informativo.
+            </div>
+        </section>
+
+        <section id="infraestrutura">
+            <span class="eyebrow">05 · Padrão Construtivo & Lazer</span>
+            <h2>Infraestrutura Planejada do Condomínio</h2>
+            <p class="section-intro">
+                Projetado para unir controle de acesso, sustentabilidade ambiental e atratividade para moradia ou locação de temporada, conforme as etapas previstas no memorial descritivo.
+            </p>
+
+            <div class="amenities-grid">
+                <div class="amenity">
+                    <span class="amenity-tag">Acesso & Governança</span>
+                    <h3>Associação & Controle</h3>
+                    <p>Lote de 469,11 m² destinado à sede da associação de moradores, portaria, governança e zeladoria.</p>
+                </div>
+                <div class="amenity">
+                    <span class="amenity-tag">Sustentabilidade</span>
+                    <h3>Pavimentação & Drenagem</h3>
+                    <p>Vias locais de 11,00 m (7,00 m de pista em bloco intertravado + passeios), sarjetas e galerias pluviais.</p>
+                </div>
+                <div class="amenity">
+                    <span class="amenity-tag">Paisagismo</span>
+                    <h3>Áreas Verdes & Arborização</h3>
+                    <p>12.169,02 m² de áreas verdes (AV-1, AV-2 e AV-3) com espécies nativas ou adaptadas à região.</p>
+                </div>
+                <div class="amenity">
+                    <span class="amenity-tag">Convivência</span>
+                    <h3>Club House & Lazer</h3>
+                    <p>Lote de 1.000,00 m² reservado para clube, piscina, banheiros, recreação infantil e lazer comum.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            Island Residence SPE Ltda · Sítio Guajiru, Itarema/CE · Dossiê Executivo para Apresentação a Investidores
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        const polygonCoords = [
+            [-2.890410, -39.913516],
+            [-2.888522, -39.912230],
+            [-2.887407, -39.913497],
+            [-2.886785, -39.913200],
+            [-2.886562, -39.913701],
+            [-2.888638, -39.914548],
+            [-2.888810, -39.913963],
+            [-2.889642, -39.914341]
+        ];
+
+        const map = L.map('satellite-map', {
+            center: [-2.8883, -39.9134],
+            zoom: 15,
+            scrollWheelZoom: false
+        });
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
+        }).addTo(map);
+
+        const terreno = L.polygon(polygonCoords, {
+            color: '#f3d77c',
+            weight: 3,
+            fillColor: '#d4af37',
+            fillOpacity: 0.28
+        }).addTo(map);
+
+        terreno.bindPopup('<strong>Island Residence SPE</strong><br>Gleba total: 48.465,00 m² · Área residencial: 26.418,74 m²');
+
+        const beachLine = L.polyline([
+            [-2.887407, -39.913497],
+            [-2.883200, -39.911400]
+        ], {
+            color: '#2ecc71',
+            weight: 3,
+            dashArray: '8, 8'
+        }).addTo(map);
+
+        beachLine.bindPopup('<strong>Acesso à Orla / Ilha do Guajiru</strong><br>Referência de proximidade em Itarema/CE');
+
+        const baseRef1Pct = 198140.55;
+        const baseAporte1Pct = 138698.39;
+
+        const formatBRL = (value) => {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        const selectEl = document.getElementById('cota-select');
+        const aporteLabel = document.getElementById('aporte-label');
+        const val12El = document.getElementById('val-12');
+        const gain12El = document.getElementById('gain-12');
+        const val60El = document.getElementById('val-60');
+        const gain60El = document.getElementById('gain-60');
+        const val120El = document.getElementById('val-120');
+        const gain120El = document.getElementById('gain-120');
+
+        function updateProjection(pct) {
+            const aporte = baseAporte1Pct * pct;
+            const refInicial = baseRef1Pct * pct;
+
+            const v12 = refInicial * Math.pow(1.01, 12);
+            const v60 = refInicial * Math.pow(1.01, 60);
+            const v120 = refInicial * Math.pow(1.01, 120);
+
+            aporteLabel.textContent = formatBRL(aporte);
+
+            val12El.textContent = formatBRL(v12);
+            gain12El.textContent = `Ganho bruto: + ${formatBRL(v12 - aporte)}`;
+
+            val60El.textContent = formatBRL(v60);
+            gain60El.textContent = `Ganho bruto: + ${formatBRL(v60 - aporte)}`;
+
+            val120El.textContent = formatBRL(v120);
+            gain120El.textContent = `Ganho bruto: + ${formatBRL(v120 - aporte)}`;
+        }
+
+        selectEl.addEventListener('change', (e) => {
+            updateProjection(Number(e.target.value));
+        });
+    </script>
+</body>
+</html>
